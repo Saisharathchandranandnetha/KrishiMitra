@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+backend/venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Databases and local vector stores
+*.sqlite3
+*.db
+backend/chroma_db/
+
+# Node / frontend
+node_modules/
+.next/
+dist/
+build/
+
+# Logs
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
