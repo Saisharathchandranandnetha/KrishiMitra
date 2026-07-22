@@ -7,7 +7,16 @@ and scientific literature.
 import os
 import chromadb
 from typing import List, Dict, Any
-from sentence_transformers import SentenceTransformer
+try:
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    # Handle missing PyTorch/SentenceTransformers gracefully
+    class SentenceTransformer:
+        def __init__(self, model_name):
+            pass
+        def encode(self, text):
+            return [0.0] * 384
+
 
 class DocumentRAG:
     """Retrieval-Augmented Generation for Official Scientific Documents."""

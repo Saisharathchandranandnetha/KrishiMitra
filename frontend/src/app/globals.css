@@ -2,133 +2,188 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 @layer base {
   :root {
-    --bg-primary: #ffffff;
-    --bg-secondary: #f8fafc;
-    --bg-tertiary: #f1f5f9;
-    --bg-card: #ffffff;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #94a3b8;
-    --border: #e2e8f0;
-    --border-hover: #cbd5e1;
-    --accent: #16a34a;
-    --accent-light: #dcfce7;
-    --accent-blue: #0ea5e9;
-    --accent-orange: #f59e0b;
-    --accent-red: #ef4444;
-    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    --bg-primary: #FDFBF8; /* Sand 50 */
+    --bg-secondary: #F4F1EA; /* Sand 100 */
+    --bg-tertiary: #E8E1D3; /* Sand 200 */
+    --bg-card: #FFFFFF;
+    --text-primary: #1C3125; /* Forest dark */
+    --text-secondary: #3b4e41;
+    --text-muted: #7C7362;
+    --border: #D9CDB8; /* Sand 300 */
+    --border-hover: #C4B298;
+    --accent: #427A5B; /* Krishna 500 */
+    --accent-light: #DDECE2;
+    --accent-orange: #FCA311;
+    --accent-red: #C85A32; /* Terracotta */
+    --shadow: 0 4px 14px 0 rgba(28, 49, 37, 0.05);
+    --shadow-lg: 0 20px 40px -15px rgba(28, 49, 37, 0.08);
   }
 
   .dark {
-    --bg-primary: #0a0f1a;
-    --bg-secondary: #111827;
-    --bg-tertiary: #1e293b;
-    --bg-card: #151f2e;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --border: #1e293b;
-    --border-hover: #334155;
-    --accent: #22c55e;
-    --accent-light: #052e16;
-    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4);
+    --bg-primary: #111A13; /* Deep forest dark */
+    --bg-secondary: #18241A;
+    --bg-tertiary: #1F3023;
+    --bg-card: #18241A;
+    --text-primary: #F4F1EA;
+    --text-secondary: #D9CDB8;
+    --text-muted: #988D77;
+    --border: #2E5F43;
+    --border-hover: #427A5B;
+    --accent: #427A5B;
+    --accent-light: #1C3125;
+    --shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
   }
 
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-dmsans), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Typography Defaults */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-fraunces), serif;
+    letter-spacing: -0.02em;
   }
 
   * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
   *::-webkit-scrollbar { width: 6px; height: 6px; }
   *::-webkit-scrollbar-track { background: transparent; }
-  *::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  *::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
   *::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
 }
 
 @layer components {
-  .glass-card {
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(12px);
+  /* Soft organic cards instead of generic glassmorphism */
+  .organic-card {
+    background-color: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 20px;
     box-shadow: var(--shadow);
   }
-  .dark .glass-card {
-    background: rgba(21, 31, 46, 0.8);
-  }
 
-  .gradient-text {
-    background: linear-gradient(135deg, #16a34a, #0ea5e9);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .gradient-border {
+  /* Grain overlay for tactile background */
+  .noise-bg {
     position: relative;
-    border-radius: 16px;
-    background: var(--bg-card);
+    z-index: 1;
   }
-  .gradient-border::before {
+  .noise-bg::before {
     content: '';
     position: absolute;
-    inset: -1px;
-    border-radius: 17px;
-    background: linear-gradient(135deg, #16a34a, #0ea5e9, #8b5cf6);
+    inset: 0;
+    pointer-events: none;
     z-index: -1;
-    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+    opacity: 0.8;
+  }
+  .dark .noise-bg::before {
+    opacity: 0.4;
   }
 
   .card-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .card-hover:hover {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
     border-color: var(--accent);
   }
 
+  /* Big tactile buttons */
   .btn-primary {
-    @apply bg-krishna-600 hover:bg-krishna-700 text-white font-medium px-6 py-2.5 rounded-xl transition-all duration-200 active:scale-[0.98] shadow-sm hover:shadow-md;
+    @apply bg-krishna-600 hover:bg-krishna-500 text-white font-medium px-8 py-4 rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-soft flex items-center justify-center;
   }
 
   .btn-secondary {
-    @apply bg-transparent border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-primary)] font-medium px-6 py-2.5 rounded-xl transition-all duration-200 active:scale-[0.98];
+    @apply bg-transparent border-2 border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-primary)] font-medium px-8 py-4 rounded-2xl transition-all duration-300 active:scale-[0.98] flex items-center justify-center bg-white dark:bg-transparent;
+  }
+
+  .btn-terracotta {
+    @apply bg-terracotta-500 hover:bg-terracotta-400 text-white font-medium px-8 py-4 rounded-2xl transition-all duration-300 active:scale-[0.98] shadow-soft flex items-center justify-center;
   }
 
   .input-field {
-    @apply w-full bg-[var(--bg-secondary)] border border-[var(--border)] rounded-xl px-4 py-3 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-krishna-500/30 focus:border-krishna-500 transition-all duration-200;
+    @apply w-full bg-[var(--bg-secondary)] border-2 border-transparent hover:border-[var(--border)] focus:border-krishna-500 rounded-2xl px-5 py-4 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-4 focus:ring-krishna-500/10 transition-all duration-300;
   }
 
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium tracking-wide;
   }
 
-  .badge-green { @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400; }
-  .badge-blue { @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400; }
-  .badge-yellow { @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400; }
-  .badge-red { @apply bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400; }
-  .badge-purple { @apply bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400; }
+  .badge-green { @apply bg-krishna-100 text-krishna-800 dark:bg-krishna-900/40 dark:text-krishna-300; }
+  .badge-orange { @apply bg-marigold-100 text-marigold-800 dark:bg-marigold-900/40 dark:text-marigold-300; }
+  .badge-red { @apply bg-terracotta-100 text-terracotta-800 dark:bg-terracotta-900/40 dark:text-terracotta-300; }
 
   .agent-dot {
-    @apply w-2.5 h-2.5 rounded-full;
-    animation: pulseSoft 2s ease-in-out infinite;
+    @apply w-3 h-3 rounded-full;
+    animation: pulseSoft 2.5s ease-in-out infinite;
   }
 
   .typing-indicator span {
-    @apply inline-block w-2 h-2 bg-krishna-500 rounded-full mx-0.5;
+    @apply inline-block w-2.5 h-2.5 bg-krishna-500 rounded-full mx-1;
     animation: bounceGentle 1.4s ease-in-out infinite;
   }
   .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
   .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* Keep gradient text available but tone it down to organic hues */
+  .organic-gradient-text {
+    background: linear-gradient(135deg, #2E5F43, #DE8300);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
+
+/* ==========================================
+   Google Translate Overrides
+   ========================================== */
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  opacity: 0 !important;
+}
+.goog-te-menu-value {
+  display: none !important;
+}
+.goog-te-gadget {
+  display: none !important;
+}
+.goog-te-gadget-icon {
+  display: none !important;
+}
+body {
+  top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  position: static !important;
+}
+html {
+  top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+/* Hide the iframe wrapper completely */
+.skiptranslate > iframe.goog-te-banner-frame {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0px !important;
+}
+/* Disable the translation popup tooltip */
+.goog-tooltip, .goog-tooltip:hover {
+  display: none !important;
+}
+.goog-text-highlight {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+

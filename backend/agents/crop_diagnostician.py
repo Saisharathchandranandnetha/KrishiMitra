@@ -372,6 +372,22 @@ class CropDiagnosticianAgent:
         """Text-based diagnosis using symptom matching and LLM."""
         # First try database matching
         crop_key = crop.lower().replace(" ", "_")
+
+        # Highest-priority rule: honor explicit pest hint when it maps to known crop issues.
+        if pest_hint and crop_key in CROP_DISEASE_DB:
+            hint = pest_hint.lower().replace("-", " ").replace("_", " ").strip()
+            for disease_name, disease_data in CROP_DISEASE_DB[crop_key].items():
+                normalized_name = disease_name.replace("_", " ")
+                if hint in normalized_name or normalized_name in hint:
+                    title_name = disease_name.replace("_", " ").title()
+                    return {
+                        "disease": title_name,
+                        "pest": title_name,
+                        "symptoms": disease_data.get("symptoms", []),
+                        "confidence": 0.9,
+                        "source": "pest_hint_match",
+                    }
+
         if crop_key in CROP_DISEASE_DB:
             crop_diseases = CROP_DISEASE_DB[crop_key]
             text_lower = text.lower()

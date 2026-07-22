@@ -188,8 +188,13 @@ class AdvisoryGeneratorAgent:
                 if json_match:
                     try:
                         synthesis = json.loads(json_match.group())
-                    except:
-                        synthesis = {"summary": content[:500], "sections": [], "immediate_actions": [], "warnings": []}
+                    except Exception:
+                        # Second pass: remove common trailing commas before } or ]
+                        cleaned = re.sub(r",\s*([}\]])", r"\1", json_match.group())
+                        try:
+                            synthesis = json.loads(cleaned)
+                        except Exception:
+                            synthesis = {"summary": content[:500], "sections": [], "immediate_actions": [], "warnings": []}
                 else:
                     synthesis = {"summary": content[:500], "sections": [], "immediate_actions": [], "warnings": []}
 
@@ -478,7 +483,7 @@ class AdvisoryGeneratorAgent:
         return agents
 
     async def _translate_advisory(self, advisory: Advisory, target_lang: Language) -> Advisory:
-        """Translate advisory to farmer's language."""
+        """Translate advisory to farmer's language safely using JSON structure."""
         lang_names = {
             Language.HINDI: ("Hindi", "North India"),
             Language.TELUGU: ("Telugu", "Telangana/Andhra Pradesh"),
@@ -489,36 +494,35 @@ class AdvisoryGeneratorAgent:
         lang_name, region = lang_names.get(target_lang, ("Hindi", "India"))
 
         try:
-            # Translate summary
-            text_to_translate = advisory.summary
-            for section in advisory.sections:
-                text_to_translate += f"\n\n### {section.title}\n{section.content}"
+            payload_to_translate = {
+                "summary": advisory.summary,
+                "sections": [{"title": s.title, "content": s.content} for s in advisory.sections]
+            }
+
+            system_p = f"You are a translation engine. Translate all string values in the provided JSON from English to {lang_name} (using {region} dialect terminology). Keep the JSON keys in English. Return ONLY the translated JSON object."
 
             result = await llm_router.complete(
-                messages=[{"role": "user", "content": text_to_translate}],
-                system_prompt=TRANSLATION_PROMPT.format(language=lang_name, region=region),
-                
+                messages=[{"role": "user", "content": json.dumps(payload_to_translate)}],
+                system_prompt=system_p,
+                json_mode=True,
                 max_tokens=3000,
-                temperature=0.2,
+                temperature=0.1,
             )
 
-            translated = result["content"].strip()
+            translated = json.loads(result["content"])
 
-            # Split back into sections (simple approach)
-            parts = translated.split("###")
-            if len(parts) > 1:
-                advisory.summary = parts[0].strip()
-                for i, section in enumerate(advisory.sections):
-                    if i + 1 < len(parts):
-                        lines = parts[i + 1].strip().split("\n", 1)
-                        section.title = lines[0].strip()
-                        section.content = lines[1].strip() if len(lines) > 1 else section.content
-            else:
-                advisory.summary = translated[:500]
+            if "summary" in translated and translated["summary"]:
+                advisory.summary = translated["summary"]
 
-        except Exception:
-            # Keep English if translation fails
-            advisory.summary = "[Translation unavailable] " + advisory.summary
+            if "sections" in translated and isinstance(translated["sections"], list):
+                for i, sec_data in enumerate(translated["sections"]):
+                    if i < len(advisory.sections):
+                        advisory.sections[i].title = sec_data.get("title", advisory.sections[i].title)
+                        advisory.sections[i].content = sec_data.get("content", advisory.sections[i].content)
+
+        except Exception as e:
+            # Keep original if translation fails
+            pass
 
         return advisory
 

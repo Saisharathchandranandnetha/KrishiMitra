@@ -290,7 +290,7 @@ class OrchestratorAgent:
             QueryType.SCHEME_QUERY: ["schemes", "research"],
             QueryType.SEED_RECOMMENDATION: ["weather", "market", "schemes", "soil", "research"],
             QueryType.GENERAL_ADVISORY: ["weather", "market", "schemes", "soil", "research"],
-            QueryType.FERTILIZER_ADVICE: ["weather", "soil", "diagnosis", "research"],
+            QueryType.FERTILIZER_ADVICE: ["weather", "soil", "research"],
             QueryType.SOIL_ANALYSIS: ["weather", "soil"]
         }
         agents = query_agent_map.get(query.query_type, ["weather", "market", "soil", "research"])
@@ -298,7 +298,14 @@ class OrchestratorAgent:
         if query.requires_weather and "weather" not in agents: agents.append("weather")
         if query.requires_market and "market" not in agents: agents.append("market")
         if query.requires_scheme and "schemes" not in agents: agents.append("schemes")
-        if query.has_image and "diagnosis" not in agents: agents.insert(0, "diagnosis")
+        # Trigger diagnosis when intent clearly indicates pest/disease, or direct evidence exists.
+        diagnosis_intents = {QueryType.CROP_DIAGNOSIS, QueryType.PEST_IDENTIFICATION}
+        if (
+            query.query_type in diagnosis_intents
+            or query.has_image
+            or bool(query.pest_mentioned)
+        ) and "diagnosis" not in agents:
+            agents.insert(0, "diagnosis")
         return agents
 
     async def _execute_agents_parallel(

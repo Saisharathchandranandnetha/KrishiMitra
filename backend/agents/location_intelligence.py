@@ -1,5 +1,5 @@
 import time
-from typing import Tuple, Dict, Any
+from typing import Tuple, Dict, Any, Optional
 from models.schemas import ProcessedQuery, AgentDecision, AgentName
 
 class LocationIntelligenceAgent:
@@ -62,32 +62,83 @@ class LocationIntelligenceAgent:
                 "common_diseases": ["Yellow Mosaic Virus (Soybean)"]
             }
 
+    def _center_for_state(self, state: str) -> Optional[tuple[float, float]]:
+        """Return approximate state-center coordinates for weather and market tools."""
+        state_key = (state or "").strip().lower().replace("_", " ")
+        centers = {
+            "telangana": (17.385, 78.4867),
+            "andhra pradesh": (16.5062, 80.6480),
+            "karnataka": (12.9716, 77.5946),
+            "tamil nadu": (13.0827, 80.2707),
+            "maharashtra": (19.0760, 72.8777),
+            "madhya pradesh": (23.2599, 77.4126),
+            "uttar pradesh": (26.8467, 80.9462),
+            "punjab": (30.9010, 75.8573),
+            "rajasthan": (26.9124, 75.7873),
+            "gujarat": (23.0225, 72.5714),
+            "west bengal": (22.5726, 88.3639),
+            "odisha": (20.2961, 85.8245),
+            "bihar": (25.5941, 85.1376),
+            "kerala": (9.9312, 76.2673),
+        }
+        return centers.get(state_key)
+
     async def analyze(self, query: ProcessedQuery) -> Tuple[Dict[str, Any], AgentDecision]:
         start = time.time()
-        
-        # Determine coordinates (default to central if missing)
-        lat = query.location.latitude if (query.location and query.location.latitude) else 23.2599
-        lon = query.location.longitude if (query.location and query.location.longitude) else 77.4126
-        
-        geo_data = self._reverse_geocode(lat, lon)
-        
-        # Override query location so upstream agents (like Schemes) can use it
+
+        # Ensure location object exists for upstream agents.
         if not query.location:
             from models.schemas import Location
             query.location = Location()
-            
-        query.location.state = geo_data["state"]
-        query.location.district = geo_data["district"]
+
+        lat = query.location.latitude
+        lon = query.location.longitude
+
+        # Prefer explicit user location entities from query text when present.
+        if query.location.state or query.location.district:
+            geo_data = {
+                "state": query.location.state or "Unknown",
+                "district": query.location.district or "Unknown",
+                "nearest_office": "Nearest KVK can be found via district agriculture office",
+                "contact": "Local agriculture helpline",
+                "common_crops": [],
+                "common_diseases": [],
+            }
+            # Fill approximate coordinates only when latitude/longitude are missing.
+            if (lat is None or lon is None) and query.location.state:
+                center = self._center_for_state(query.location.state)
+                if center:
+                    lat, lon = center
+                    query.location.latitude = lat
+                    query.location.longitude = lon
+        elif lat is not None and lon is not None:
+            # Use reverse geocoding only when coordinates are actually provided.
+            geo_data = self._reverse_geocode(lat, lon)
+            query.location.state = geo_data["state"]
+            query.location.district = geo_data["district"]
+        else:
+            # Avoid forcing a wrong fallback district/state when no location evidence exists.
+            geo_data = {
+                "state": "Unknown",
+                "district": "Unknown",
+                "nearest_office": "Location required to suggest nearest KVK",
+                "contact": "Share district or GPS for local recommendations",
+                "common_crops": [],
+                "common_diseases": [],
+            }
         
         decision = AgentDecision(agent_name=AgentName.LOCATION_INTELLIGENCE)
         decision.confidence = 0.99
         decision.latency_ms = (time.time() - start) * 1000
-        
+
+        lat_txt = f"{lat:.2f}" if isinstance(lat, (int, float)) else "NA"
+        lon_txt = f"{lon:.2f}" if isinstance(lon, (int, float)) else "NA"
+
         # THIS output_summary IS WHAT APPEARS IN THE FRONTEND TRACE
         decision.output_summary = (
-            f"Mapped GPS ({lat:.2f}, {lon:.2f}) to {geo_data['district']}, {geo_data['state']}. "
+            f"Mapped location ({lat_txt}, {lon_txt}) to {geo_data['district']}, {geo_data['state']}. "
             f"Nearest KVK: {geo_data['nearest_office']}. "
-            f"Top crops: {', '.join(geo_data['common_crops'])}."
+            f"Top crops: {', '.join(geo_data['common_crops']) if geo_data['common_crops'] else 'N/A'}."
         )
         
         return geo_data, decision

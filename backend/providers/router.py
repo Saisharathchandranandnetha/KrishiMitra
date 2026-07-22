@@ -245,21 +245,38 @@ class LLMRouter:
                     last_error = f"{provider}: empty or too short response"
                     continue
 
-                # If json_mode requested, verify response contains JSON
+                # If json_mode requested, verify and extract JSON
                 if json_mode:
                     import json as _json, re as _re
                     _clean = content.strip()
+                    # Strip markdown block formatting
                     for _pfx in ["```json", "```", "json"]:
-                        if _clean.startswith(_pfx): _clean = _clean[len(_pfx):]
-                    if _clean.endswith("```"): _clean = _clean[:-3]
+                        if _clean.startswith(_pfx):
+                            _clean = _clean[len(_pfx):]
+                    if _clean.endswith("```"):
+                        _clean = _clean[:-3]
                     _clean = _clean.strip()
+                    
+                    is_valid = False
                     try:
                         _json.loads(_clean)
+                        content = _clean  # Update content to cleanly parsed string
+                        is_valid = True
                     except:
-                        if not _re.search(r"\{[\s\S]*\}", _clean):
-                            self.providers[provider].record_failure()
-                            last_error = f"{provider}: json_mode but response not JSON"
-                            continue
+                        match = _re.search(r"\{[\s\S]*\}", _clean)
+                        if match:
+                            try:
+                                _extracted = match.group(0)
+                                _json.loads(_extracted)
+                                content = _extracted
+                                is_valid = True
+                            except:
+                                pass
+                    
+                    if not is_valid:
+                        self.providers[provider].record_failure()
+                        last_error = f"{provider}: json_mode but response not valid JSON"
+                        continue
 
                 # Check for LLM error messages masquerading as success
                 if json_mode and any(x in content[:200].lower() for x in ["i apologize", "i cannot", "i'm unable"]):

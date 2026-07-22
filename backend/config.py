@@ -50,8 +50,8 @@ class Settings(BaseSettings):
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
 
     # Model Selection
-    PRIMARY_LLM: LLMProvider = LLMProvider.GROQ
-    FALLBACK_LLM: LLMProvider = LLMProvider.GEMINI
+    PRIMARY_LLM: LLMProvider = LLMProvider.GEMINI
+    FALLBACK_LLM: LLMProvider = LLMProvider.GROQ
     EMERGENCY_LLM: LLMProvider = LLMProvider.OPENROUTER
     VISION_LLM: LLMProvider = LLMProvider.NVIDIA_NIM
     VISION_FALLBACK: LLMProvider = LLMProvider.GEMINI
@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     SENTINEL_HUB_URL: str = "https://services.sentinel-hub.com"
 
     # Agent Configuration
-    AGENT_TIMEOUT_SECONDS: int = 30
+    AGENT_TIMEOUT_SECONDS: int = 15
     MAX_RETRIES: int = 3
     CONFIDENCE_THRESHOLD: float = 0.4
     MAX_PARALLEL_AGENTS: int = 4

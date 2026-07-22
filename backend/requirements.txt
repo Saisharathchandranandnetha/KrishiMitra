@@ -1,8 +1,26 @@
 fastapi==0.115.0
 uvicorn[standard]==0.32.0
-pydantic==2.10.0
-pydantic-settings==2.7.0
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
 httpx==0.28.0
 python-dotenv==1.0.1
 python-multipart==0.0.12
 websockets==14.0
+
+# AI/LLM Orchestration
+langgraph>=0.2.0
+langchain-core>=0.3.0
+
+# ML / Data Science
+numpy>=2.2.0
+pandas>=3.0.0
+scikit-learn>=1.6.0
+joblib>=1.4.0
+
+# Vector Database / RAG
+chromadb>=0.6.0
+sentence-transformers>=3.0.0
+
+# Utilities
+orjson>=3.10.0
+xxhash>=3.4.0

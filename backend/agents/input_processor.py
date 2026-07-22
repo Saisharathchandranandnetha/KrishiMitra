@@ -270,6 +270,13 @@ class InputProcessorAgent:
         """Fallback keyword-based intent classification."""
         text_lower = text.lower()
 
+        crop_keywords = [
+            "cotton", "paddy", "rice", "wheat", "maize", "corn", "chilli", "tomato",
+            "soybean", "groundnut", "mustard", "tur", "arhar", "gram", "lentil", "onion",
+            "sugarcane", "millet", "jowar", "bajra", "ragi",
+        ]
+        crop_mentioned = next((crop for crop in crop_keywords if crop in text_lower), None)
+
         keywords = {
             QueryType.CROP_DIAGNOSIS: ["disease", "spots", "yellow", "wilting", "dying", "damaged", "brown", "rot", "blight", "fungus"],
             QueryType.PEST_IDENTIFICATION: ["pest", "insect", "worm", "bug", "caterpillar", "aphid", "whitefly", "mite", "bollworm"],
@@ -298,7 +305,7 @@ class InputProcessorAgent:
         return {
             "query_type": best_match.value,
             "confidence": min(0.3 + best_score * 0.15, 0.85),
-            "crop_mentioned": None,
+            "crop_mentioned": crop_mentioned,
             "pest_mentioned": None,
             "requires_weather": best_match in [QueryType.CROP_DIAGNOSIS, QueryType.WEATHER_QUERY, QueryType.IRRIGATION_ADVICE, QueryType.EMERGENCY],
             "requires_market": best_match in [QueryType.MARKET_PRICE, QueryType.SELL_TIMING],
